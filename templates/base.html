@@ -20,7 +20,7 @@
                 <div class="flex items-center gap-4">
                     {% if user.is_authenticated %}
                         {% if user.is_staff %}
-                            <a href="{% url 'indexing:index' %}" class="text-sm text-white/90 hover:text-[#E1A1BA] transition">{% translate "Indexing" %}</a>
+                            <a href="{% url 'indexing:index' %}" class="text-sm text-white/90 hover:text-[#AAF1E1] transition">{% translate "Indexing" %}</a>
                         {% endif %}
                         <span class="text-sm text-white/75 hidden sm:inline">{{ user.username }}</span>
                         <form method="post" action="{% url 'logout' %}">
@@ -42,6 +42,25 @@
     
         {% endblock %}
     </main>
+    {% if user.is_authenticated %}
+    <div id="toast-container" class="toast-container"></div>
+    <script>
+        const protocol = window.location.protocol === "https:" ? "wss" : "ws";
+        const socket = new WebSocket(`${protocol}://${window.location.host}/ws/notifications/`);
+        socket.onmessage = (event) =>{
+            const data = JSON.parse(event.data);
+            if (data.message) {
+                const toast = document.createElement("div");
+                toast.className = "ws-toast";
+                toast.textContent = data.message;
+                toast.addEventListener("click", () => toast.remove());
+                document.getElementById("toast-container").appendChild(toast);
+                setTimeout(() => toast.remove(), 6000);
 
+            }
+
+        }
+    </script>
+    {% endif %}
 </body>
 </html>
