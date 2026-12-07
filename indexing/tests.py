@@ -1,15 +1,18 @@
+import io
 import shutil
 import tempfile
 from unittest.mock import patch
 
 import cv2
+from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
+from PIL import Image
 
-from indexing.faces import detect_faces, extract_embedding
+from indexing.faces import detect_faces, extract_embedding, load_image_from_bytes
 from indexing.models import Album, Face, Person, Photo
 from indexing.tasks import index_photo
 
@@ -36,6 +39,61 @@ class FaceRecognitionTest(TestCase):
 
         self.assertEqual(len(faces), 1)
         self.assertEqual(len(extract_embedding(large_image, faces[0])), 512)
+
+    def test_detect_faces_on_closeup_portrait(self):
+        image = cv2.imread("tests/donnees/recherche-armstrong.jpg")
+        assert image is not None
+        faces_orig = detect_faces(image)
+        self.assertEqual(len(faces_orig), 1)
+        x, y, w, h = [int(v) for v in faces_orig[0][:4]]
+        cx, cy = x + w // 2, y + h // 2
+        crop_w = int(w / 0.65)
+        crop_h = int(crop_w * 4 / 3)
+        img_h, img_w = image.shape[:2]
+        x1, y1 = max(0, cx - crop_w // 2), max(0, cy - crop_h // 2)
+        x2, y2 = min(img_w, cx + crop_w // 2), min(img_h, cy + crop_h // 2)
+        closeup = cv2.resize(image[y1:y2, x1:x2], (1200, 1600))
+
+        faces = detect_faces(closeup)
+
+        self.assertEqual(len(faces), 1)
+        self.assertEqual(len(extract_embedding(closeup, faces[0])), 512)
+
+    def test_detect_faces_handles_none_and_heic(self):
+        self.assertEqual(detect_faces(None), [])
+
+        with Image.open("tests/donnees/recherche-armstrong.jpg") as pil_img:
+            buf = io.BytesIO()
+            pil_img.convert("RGB").save(buf, format="HEIF")
+        decoded = load_image_from_bytes(buf.getvalue())
+
+        self.assertIsNotNone(decoded)
+        self.assertEqual(len(detect_faces(decoded)), 1)
+
+    def test_detect_faces_closeup_with_background_face(self):
+        armstrong = cv2.imread("tests/donnees/recherche-armstrong.jpg")
+        aldrin = cv2.imread("tests/donnees/album/aldrin-portrait.jpg")
+        assert armstrong is not None and aldrin is not None
+
+        face = detect_faces(armstrong)[0]
+        x, y, w, h = [int(v) for v in face[:4]]
+        cx, cy = x + w // 2, y + h // 2
+        crop_w = int(w / 0.65)
+        crop_h = int(crop_w * 4 / 3)
+        img_h, img_w = armstrong.shape[:2]
+        x1, y1 = max(0, cx - crop_w // 2), max(0, cy - crop_h // 2)
+        x2, y2 = min(img_w, cx + crop_w // 2), min(img_h, cy + crop_h // 2)
+        composite = cv2.resize(armstrong[y1:y2, x1:x2], (1200, 1600))
+
+        bg_w = 220
+        bg_h = int(aldrin.shape[0] * bg_w / aldrin.shape[1])
+        composite[15 : 15 + bg_h, 15 : 15 + bg_w] = cv2.resize(aldrin, (bg_w, bg_h))
+
+        faces = detect_faces(composite)
+
+        self.assertEqual(len(faces), 2)
+        largest = max(faces, key=lambda f: f[2] * f[3])
+        self.assertGreater(largest[2], 500)
 
 
 class IndexingViewTest(TestCase):
@@ -142,3 +200,9 @@ class PersonClusteringTest(TestCase):
             self.assertEqual(Face.objects.count(), 5)
             self.assertEqual(Person.objects.count(), 3)
             self.assertEqual(Person.objects.filter(name="").count(), 3)
+
+
+class AdminRegistrationTest(TestCase):
+    def test_all_indexing_models_registered_in_admin(self):
+        for model in (Album, Photo, Person, Face):
+            self.assertIn(model, admin.site._registry)

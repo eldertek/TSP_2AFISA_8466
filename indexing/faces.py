@@ -1,12 +1,19 @@
+import io
 from functools import lru_cache
 
 import cv2
 import numpy as np
+from PIL import Image, ImageOps, UnidentifiedImageError
+from pillow_heif import register_heif_opener
 
 from indexing.models import Face, Person
 
+register_heif_opener()
+
 SIMILARITY_THRESHOLD = 0.363
+DETECTION_SCORE_THRESHOLD = 0.75
 MAX_IMAGE_DIMENSION = 1600
+FALLBACK_IMAGE_DIMENSION = 640
 
 
 @lru_cache(maxsize=1)
@@ -14,7 +21,33 @@ def get_face_recognizer():
     return cv2.FaceRecognizerSF.create("models/face_recognition_sface_2021dec.onnx", "")
 
 
-def resize_image_if_needed(image):
+def _decode_with_pillow(source):
+    try:
+        with Image.open(source) as pil_image:
+            pil_image = ImageOps.exif_transpose(pil_image).convert("RGB")
+            return cv2.cvtColor(np.array(pil_image), cv2.COLOR_RGB2BGR)
+    except (UnidentifiedImageError, OSError, ValueError):
+        return None
+
+
+def load_image_from_bytes(image_bytes):
+    if not image_bytes:
+        return None
+    buffer = np.frombuffer(image_bytes, np.uint8)
+    image = cv2.imdecode(buffer, cv2.IMREAD_COLOR)
+    if image is not None:
+        return image
+    return _decode_with_pillow(io.BytesIO(image_bytes))
+
+
+def load_image_from_path(path):
+    image = cv2.imread(path)
+    if image is not None:
+        return image
+    return _decode_with_pillow(path)
+
+
+def resize_image_if_needed(image, max_dimension=MAX_IMAGE_DIMENSION):
     """
     Resize the image if its dimensions exceed the maximum allowed size.
 
@@ -22,11 +55,11 @@ def resize_image_if_needed(image):
     """
     height, width = image.shape[:2]
     interpolation = (
-        cv2.INTER_AREA if max(height, width) > MAX_IMAGE_DIMENSION else cv2.INTER_LINEAR
+        cv2.INTER_AREA if max(height, width) > max_dimension else cv2.INTER_LINEAR
     )
 
-    if max(height, width) > MAX_IMAGE_DIMENSION:
-        scaling_factor = MAX_IMAGE_DIMENSION / max(height, width)
+    if max(height, width) > max_dimension:
+        scaling_factor = max_dimension / max(height, width)
         new_width = int(width * scaling_factor)
         new_height = int(height * scaling_factor)
         resized_image = cv2.resize(
@@ -37,21 +70,17 @@ def resize_image_if_needed(image):
     return (image, 1.0)
 
 
-def detect_faces(image):
-    """
-    Detect faces in an image.
+def _detect_at_max_dimension(image, max_dimension):
+    resized_image, scale = resize_image_if_needed(image, max_dimension=max_dimension)
 
-    @param image: The input image in which to detect faces.
-    """
-    resized_image, scale = resize_image_if_needed(image)
-
-    # Load the pre-trained face detection model with the specified input size
     height, width = resized_image.shape[:2]
     detector = cv2.FaceDetectorYN.create(
-        "models/face_detection_yunet_2026may.onnx", "", (width, height)
+        "models/face_detection_yunet_2026may.onnx",
+        "",
+        (width, height),
+        score_threshold=DETECTION_SCORE_THRESHOLD,
     )
 
-    # Detect faces in the image
     _, faces = detector.detect(resized_image)
 
     if faces is None:
@@ -59,6 +88,44 @@ def detect_faces(image):
 
     if scale != 1.0:
         faces[:, :14] /= scale
+
+    return faces
+
+
+def _merge_detections_nms(primary_faces, secondary_faces, iou_threshold=0.4):
+    if len(primary_faces) == 0:
+        return secondary_faces
+    if len(secondary_faces) == 0:
+        return primary_faces
+
+    combined = np.vstack([primary_faces, secondary_faces])
+    boxes = [[float(f[0]), float(f[1]), float(f[2]), float(f[3])] for f in combined]
+    scores = [float(f[14]) for f in combined]
+    keep = cv2.dnn.NMSBoxes(boxes, scores, DETECTION_SCORE_THRESHOLD, iou_threshold)
+    if len(keep) == 0:
+        return []
+    indices = np.array(keep).flatten()
+    return combined[indices]
+
+
+def detect_faces(image):
+    """
+    Detect faces in an image.
+
+    Uses a multi-scale strategy combining a high-resolution pass (1600 px) for
+    distant/group faces with a low-resolution pass (640 px) for close-up
+    smartphone portraits, deduplicated with Non-Maximum Suppression (NMS).
+
+    @param image: The input image in which to detect faces.
+    """
+    if image is None:
+        return []
+
+    faces = _detect_at_max_dimension(image, MAX_IMAGE_DIMENSION)
+
+    if max(image.shape[:2]) > FALLBACK_IMAGE_DIMENSION:
+        closeup_faces = _detect_at_max_dimension(image, FALLBACK_IMAGE_DIMENSION)
+        faces = _merge_detections_nms(faces, closeup_faces)
 
     return faces
 
