@@ -72,6 +72,8 @@ class SearchAndRemovalTest(TestCase):
         self.assertEqual(len(results), 1)
         self.assertEqual(results[0]["event"], "Apollo 11")
         self.assertEqual(results[0]["score"] >= 0.363, True)
+        self.assertEqual(results[0]["score_percent"], round(results[0]["score"] * 100))
+        self.assertIn(results[0]["confidence_level"], ("high", "medium", "low"))
         self.assertEqual(Face.objects.filter(person__user=self.user).count(), 1)
 
     def test_research_handles_invalid_image_bytes(self):

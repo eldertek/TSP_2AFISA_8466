@@ -11,6 +11,14 @@ from indexing.faces import (
 from indexing.models import Face, Person
 
 
+def _confidence_level(score):
+    if score >= 0.60:
+        return "high"
+    if score >= 0.45:
+        return "medium"
+    return "low"
+
+
 def research(photo, user=None):
     """
     Search for similar faces in the database based on the provided photo.
@@ -66,6 +74,8 @@ def research(photo, user=None):
                             else face.photo.uploaded_at.strftime("%Y-%m-%d")
                         ),
                         "score": round(float(score), 2),
+                        "score_percent": round(float(score) * 100),
+                        "confidence_level": _confidence_level(float(score)),
                     }
                 )
 

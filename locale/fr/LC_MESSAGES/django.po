@@ -211,3 +211,18 @@ msgstr "L'album sélectionné n'existe pas."
 #, python-format
 msgid "%(count)d photos uploaded and queued for indexing."
 msgstr "%(count)d photos importées et mises en file d'indexation."
+
+msgid "Confidence scale"
+msgstr "Échelle de confiance"
+
+msgid "Match confidence"
+msgstr "Confiance"
+
+msgid "Reliable"
+msgstr "Fiable"
+
+msgid "Medium"
+msgstr "Moyen"
+
+msgid "Check match"
+msgstr "À vérifier"
