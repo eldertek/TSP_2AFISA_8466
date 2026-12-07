@@ -72,7 +72,34 @@ class SearchAndRemovalTest(TestCase):
         self.assertEqual(len(results), 1)
         self.assertEqual(results[0]["event"], "Apollo 11")
         self.assertEqual(results[0]["score"] >= 0.363, True)
+        self.assertEqual(results[0]["score_percent"], round(results[0]["score"] * 100))
+        self.assertIn(results[0]["confidence_level"], ("high", "medium", "low"))
         self.assertEqual(Face.objects.filter(person__user=self.user).count(), 1)
+
+    def test_research_handles_invalid_image_bytes(self):
+        results = research(io.BytesIO(b"not a valid image"), user=self.user)
+        self.assertEqual(results, [])
+
+    def test_research_finds_match_on_closeup_portrait(self):
+        image = cv2.imread("tests/donnees/recherche-armstrong.jpg")
+        assert image is not None
+        face = detect_faces(image)[0]
+        x, y, w, h = [int(v) for v in face[:4]]
+        cx, cy = x + w // 2, y + h // 2
+        crop_w = int(w / 0.65)
+        crop_h = int(crop_w * 4 / 3)
+        img_h, img_w = image.shape[:2]
+        x1, y1 = max(0, cx - crop_w // 2), max(0, cy - crop_h // 2)
+        x2, y2 = min(img_w, cx + crop_w // 2), min(img_h, cy + crop_h // 2)
+        closeup = cv2.resize(image[y1:y2, x1:x2], (1200, 1600))
+        ok, encoded = cv2.imencode(".jpg", closeup)
+        self.assertTrue(ok)
+
+        results = research(io.BytesIO(encoded.tobytes()), user=self.user)
+
+        self.assertEqual(len(results), 1)
+        self.assertEqual(results[0]["event"], "Apollo 11")
+        self.assertGreaterEqual(results[0]["score"], 0.363)
 
     def test_remove_from_index_deletes_faces_but_keeps_photos(self):
         with open("tests/donnees/recherche-armstrong.jpg", "rb") as query_photo:

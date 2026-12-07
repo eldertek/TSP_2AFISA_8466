@@ -51,13 +51,9 @@ def download_archive(request):
         return redirect("home")
 
     photo_ids = request.POST.getlist("photo_ids")
-    photos = (
-        Photo.objects.filter(id__in=photo_ids, faces__person__user=request.user).all()
-        if request.user.is_staff
-        else Photo.objects.filter(
-            id__in=photo_ids, faces__person__user=request.user
-        ).distinct()
-    )
+    photos = Photo.objects.filter(
+        id__in=photo_ids, faces__person__user=request.user
+    ).distinct()
 
     if not photos.exists():
         return redirect("home")

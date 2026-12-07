@@ -1,3 +1,16 @@
+x-django-env: &django-env
+  DJANGO_ENV: production
+  DJANGO_DEBUG: "False"
+  DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1,192.168.137.1}
+  DJANGO_CSRF_TRUSTED_ORIGINS: ${DJANGO_CSRF_TRUSTED_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080,http://192.168.137.1:8080}
+  POSTGRES_DB: declic_db
+  POSTGRES_USER: declic_user
+  POSTGRES_PASSWORD: declic_password
+  POSTGRES_HOST: db
+  POSTGRES_PORT: "5432"
+  CELERY_BROKER_URL: redis://redis:6379/0
+  CELERY_RESULT_BACKEND: redis://redis:6379/0
+
 services:
   db:
     image: postgres:17-alpine
@@ -15,17 +28,7 @@ services:
 
   web:
     build: .
-    environment:
-      DJANGO_ENV: production
-      DJANGO_DEBUG: "False"
-      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
-      POSTGRES_DB: declic_db
-      POSTGRES_USER: declic_user
-      POSTGRES_PASSWORD: declic_password
-      POSTGRES_HOST: db
-      POSTGRES_PORT: "5432"
-      CELERY_BROKER_URL: redis://redis:6379/0
-      CELERY_RESULT_BACKEND: redis://redis:6379/0
+    environment: *django-env
     volumes:
       - static_volume:/app/staticfiles
       - media_volume:/app/media
@@ -35,7 +38,7 @@ services:
       redis:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/accounts/login')"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/accounts/login/')"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -52,7 +55,7 @@ services:
       web:
         condition: service_healthy
 
-  redis: 
+  redis:
     image: redis:7-alpine
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
@@ -64,17 +67,7 @@ services:
     build: .
     entrypoint: []
     command: celery -A config worker --loglevel=info -Q indexing
-    environment:
-      DJANGO_ENV: production
-      DJANGO_DEBUG: "False"
-      DJANGO_ALLOWED_HOSTS: localhost, 127.0.0.1
-      POSTGRES_DB: declic_db
-      POSTGRES_USER: declic_user
-      POSTGRES_PASSWORD: declic_password
-      POSTGRES_HOST: db
-      POSTGRES_PORT: "5432"
-      CELERY_BROKER_URL: redis://redis:6379/0
-      CELERY_RESULT_BACKEND: redis://redis:6379/0
+    environment: *django-env
     volumes:
       - media_volume:/app/media
     depends_on:
@@ -87,17 +80,7 @@ services:
     build: .
     entrypoint: []
     command: celery -A config worker --loglevel=info -Q search
-    environment:
-      DJANGO_ENV: production
-      DJANGO_DEBUG: "False"
-      DJANGO_ALLOWED_HOSTS: localhost, 127.0.0.1
-      POSTGRES_DB: declic_db
-      POSTGRES_USER: declic_user
-      POSTGRES_PASSWORD: declic_password
-      POSTGRES_HOST: db
-      POSTGRES_PORT: "5432"
-      CELERY_BROKER_URL: redis://redis:6379/0
-      CELERY_RESULT_BACKEND: redis://redis:6379/0
+    environment: *django-env
     volumes:
       - media_volume:/app/media
     depends_on:

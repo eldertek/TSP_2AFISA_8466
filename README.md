@@ -61,27 +61,23 @@ La stack orchestrée par [`compose.yaml`](compose.yaml) repose sur **6 services 
 ## Roadmap
 
 ### Fait
-- **T3** : Détection des visages (OpenCV YuNet avec redimensionnement automatique au-dessus de 1600 px) et extraction d'empreintes (OpenCV SFace) dans `indexing/faces.py`.
-- **T4** : Moteur de recherche par similarité cosinus (`search/service.py`) avec `select_related` pour éviter les requêtes N+1.
+- **T3** : Détection multi-échelle des visages (OpenCV YuNet `1600 px` + `640 px` fusionnés par NMS, support natif `.HEIC` via `pillow-heif`) et extraction d'empreintes (OpenCV SFace) dans `indexing/faces.py`.
+- **T4** : Moteur de recherche par similarité cosinus (`search/service.py`) avec sélection du visage principal au premier plan et `select_related` pour éviter les requêtes N+1.
+- **T5** : Interface web complète aux couleurs de Déclic (galerie photo avec scores, recherche dynamique en **HTMX**, responsive mobile, bilingue FR/EN avec sélecteur de langue et habillage des pages d'erreur `403`/`404`/`500`).
 - **T6** : Regroupement automatique des visages en personnes anonymes (F3, `assign_person` dans `indexing/faces.py`).
-- **T7** : Modèles relationnels (`Album`, `Photo`, `Person`, `Face`), migrations dans Git et enregistrement dans l'admin Django.
+- **T7** : Modèles relationnels (`Album`, `Photo`, `Person`, `Face`), migrations dans Git et enregistrement complet dans l'admin Django.
 - **T8** : Inscription et connexion réservées aux adresses académiques (`@telecom-sudparis.eu`, `@imt-bs.eu`).
 - **T10** : Retrait de l'index en un clic (`/remove/`, backend + bouton avec confirmation) et gestion des albums/visages via `/admin/`.
 - **F10** : Sélection de photos dans la galerie et téléchargement en une seule archive ZIP (`/download/`) avec contrôle d'accès.
-- **T11 (backend)** : Notifications en temps réel via Django Channels, Daphne (ASGI) et Redis (`/ws/notifications/`, déclenché depuis `worker_indexing`).
+- **T11** : Notifications en temps réel de bout en bout via Django Channels, Daphne (ASGI), Redis (`/ws/notifications/`, déclenché depuis `worker_indexing`) et client WebSocket côté front.
+- **T12 & T13** : Intégration de bout en bout et recette sur la stack Docker complète.
 - **T15** : Architecture asynchrone Redis + Celery avec deux files dédiées (`indexing` et `search`).
 - **F1** : Page `/indexing/` réservée au staff permettant de créer/choisir un album et d'uploader plusieurs photos d'un coup.
 - **Pages d'erreur** : templates personnalisés `403.html`, `404.html` et `500.html` (testés).
-- **Docker & CI/CD** : `Dockerfile` (Daphne ASGI), `compose.yaml` (PostgreSQL, Nginx, Redis, workers Celery, healthchecks), `run.sh`, tests automatisés et pipeline GitHub Actions (`.github/workflows/ci.yml`).
-
-### En cours
-- **T5** : Design final de l'interface, habillage des pages d'erreur `403`/`404`/`500`, HTMX et finalisation de l'i18n.
-- **T11 (front)** : Connexion client WebSocket (`new WebSocket("/ws/notifications/")`) dans `home.html`.
-- **T12** : Intégration finale de bout en bout.
+- **Docker & CI/CD** : `Dockerfile` (Daphne ASGI), `compose.yaml` (PostgreSQL, Nginx, Redis, workers Celery, healthchecks), `run.sh`, 23 tests automatisés et pipeline GitHub Actions (`.github/workflows/ci.yml`).
 
 ### À faire / Optionnel
-- **T13 & T14** : Recette avec le client, vérifications finales sur clone neuf et slides de soutenance.
-- **T9** *(selon temps disponible)* : Déploiement sur le serveur MiNET et sauvegarde.
+- **T9** *(optionnel)* : Déploiement sur le serveur MiNET et sauvegarde automatisée.
 
 ---
 
