@@ -211,3 +211,35 @@ msgstr "L'album sélectionné n'existe pas."
 #, python-format
 msgid "%(count)d photos uploaded and queued for indexing."
 msgstr "%(count)d photos importées et mises en file d'indexation."
+
+
+#: .\templates\base.html:24
+msgid "Faces"
+msgstr "Visages"
+
+#: .\indexing\templates\indexing\faces.html:5
+#: .\indexing\templates\indexing\faces.html:11
+msgid "Unlinked faces"
+msgstr "Visages non associés"
+
+#: .\indexing\templates\indexing\faces.html:12
+msgid "Detected people not yet linked to a student account."
+msgstr "Personnes détectées non encore associées à un compte étudiant."
+
+#: .\indexing\templates\indexing\faces.html:30
+msgid "All detected faces are already linked to an account."
+msgstr "Tous les visages détectés sont déjà associés à un compte."
+
+#: .\indexing\templates\indexing\person_detail.html:11
+msgid "Back to faces"
+msgstr "Retour aux visages"
+
+#: .\indexing\templates\indexing\faces.html:25
+#: .\indexing\templates\indexing\person_detail.html:18
+msgid "photo"
+msgstr "photo"
+
+#: .\indexing\templates\indexing\faces.html:25
+#: .\indexing\templates\indexing\person_detail.html:18
+msgid "photos"
+msgstr "photos"

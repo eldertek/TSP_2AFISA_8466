@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+
+{% block title %}{{ person }}{% endblock %}
+
+
+{% block content %}
+    <section class="hero-studio">
+        <div class="max-w-6xl mx-auto px-6 py-8">
+            <a href="{% url 'indexing:faces' %}" class="text-sm font-semibold text-declic-grey hover:underline">&larr; {% translate "Back to faces" %}</a>
+            <div class="mt-4 flex items-center gap-5">
+                {% if cover_face %}
+                    <div class="face-header-avatar">
+                        <img src="{% url 'indexing:face_crop' cover_face.id %}" alt="{{ person }}" class="face-bubble-img">
+                    </div>
+                    {% endif %} 
+                        
+                        <div>
+                            <h1 class="text-3xl">{{ person }}</h1>
+                            <p class="mt-1 text-sm">{{ photos|length }} {% if photos|length > 1 %}{% translate "photos" %}{% else %}{% translate "photo" %}{% endif %}</p>
+                        </div>
+                    
+                
+            </div>
+        </div>    
+    </section>
+    <section class="max-w-6xl mx-auto px-6 py-10">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for photo in photos %}
+                <div class="photo-card">
+                    <a href="{{ photo.image.url }}" target="_blank">
+                        <img src="{{ photo.image.url }}" alt="{% translate 'Photo' %}" class="w-full">
+                    </a>
+                    <div class="p-4 flex items-center justify-between gap-3">
+                        {% if photo.album %}
+                            <p class="font-semibold text-declic-charcoal">{{ photo.album.name }}</p>
+                            <p class="text-xs text-declic-grey">{{ photo.album.event_date|date:"Y-m-d" }}</p>
+                        {% else %}
+                            <p class="text-sm text-declic-grey">{% translate "No album." %}</p>
+                        {% endif %}
+                    </div>
+                    
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+{% endblock %}

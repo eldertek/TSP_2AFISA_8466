@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+
+{% block title %}{% translate "Unlinked faces" %}{% endblock %}
+
+
+{% block content %}
+    <section class="hero-studio">
+        <div class="max-w-4xl mx-auto px-6 py-10 text-center">
+            <h1 class="text-3xl sm:text-4xl">{% translate "Unlinked faces" %}</h1>
+            <p class="mt-2">{% translate "Detected people not yet linked to a student account." %}</p>   
+        </div>    
+    </section>
+
+    <section class="max-w-6xl mx-auto px-6 py-10">
+        {% if people %}
+            <div class="faces-grid">
+                {% for item in people %}
+                <a href="{% url 'indexing:person_photos' item.person.id %}" class="face-bubble-card">
+                    <div class="face-bubble-ring">
+                        <img src="{% url 'indexing:face_crop' item.face_id %}" alt="{{ item.person }}" class="face-bubble-img" loading="lazy">
+                    </div>
+                    <span class="face-bubble-name">{{ item.person }}</span>
+                    <span class="face-bubble-count">{{ item.photo_count }} {% if item.photo_count > 1 %}{% translate "photos" %}{% else %}{% translate "photo" %}{% endif %}</span>
+                </a>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="declic-card p-10 text-center text-declic-grey">{% translate "All detected faces are already linked to an account." %}</div>
+        {% endif %}
+    </section>
+
+{% endblock %}

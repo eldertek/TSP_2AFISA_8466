@@ -564,3 +564,71 @@ input[type="checkbox"] {
         transform: translateY(0);
     }
 }
+
+/* Galerie des visages non associés (style bulles iPhone) */
+.faces-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 1.75rem;
+}
+
+.face-bubble-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    text-decoration: none;
+    color: var(--declic-charcoal);
+    transition: transform 0.2s ease;
+}
+
+.face-bubble-card:hover {
+    transform: translateY(-4px);
+}
+
+.face-bubble-ring {
+    width: 136px;
+    height: 136px;
+    border-radius: 9999px;
+    padding: 4px;
+    background: linear-gradient(135deg, var(--declic-mint), var(--declic-sky), var(--declic-lime));
+    box-shadow: 0 10px 24px rgba(31, 36, 51, 0.10);
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.face-bubble-card:hover .face-bubble-ring {
+    box-shadow: 0 14px 30px rgba(229, 123, 158, 0.28);
+}
+
+.face-bubble-img {
+    width: 100%;
+    height: 100%;
+    border-radius: 9999px;
+    object-fit: cover;
+    display: block;
+    background-color: #FFFFFF;
+    border: 3px solid #FFFFFF;
+}
+
+.face-bubble-name {
+    margin-top: 0.75rem;
+    font-family: 'Yaro', sans-serif;
+    font-size: 0.95rem;
+    color: var(--declic-charcoal);
+}
+
+.face-bubble-count {
+    margin-top: 0.2rem;
+    font-size: 0.8rem;
+    color: var(--declic-grey);
+}
+
+.face-header-avatar {
+    width: 88px;
+    height: 88px;
+    border-radius: 9999px;
+    padding: 3px;
+    background: linear-gradient(135deg, var(--declic-mint), var(--declic-sky), var(--declic-lime));
+    flex-shrink: 0;
+}
+
