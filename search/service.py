@@ -50,6 +50,7 @@ def research(photo, user=None):
                 user=user, defaults={"name": user.username}
             )
 
+        matched_face_ids = []
         for face in faces:
             db_embedding = np.frombuffer(face.embedding, dtype=np.float32).reshape(
                 1, -1
@@ -59,8 +60,7 @@ def research(photo, user=None):
             )
             if score >= SIMILARITY_THRESHOLD:
                 if person and face.person_id != person.id:
-                    face.person = person
-                    face.save(update_fields=["person"])
+                    matched_face_ids.append(face.id)
                 results.append(
                     {
                         "photo_id": face.photo_id,
@@ -78,6 +78,9 @@ def research(photo, user=None):
                         "confidence_level": _confidence_level(float(score)),
                     }
                 )
+
+        if matched_face_ids:
+            Face.objects.filter(id__in=matched_face_ids).update(person=person)
 
         results.sort(key=lambda x: x["score"], reverse=True)
         return results

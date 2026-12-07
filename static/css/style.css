@@ -15,14 +15,14 @@
 }
 
 :root {
-    --declic-lime: #E57B9E;            /* Rose pop : boutons principaux & focus */
+    --declic-lime: #E57B9E;            /* Pop pink: primary buttons and focus */
     --declic-lime-hover: #D46087;
-    --declic-bg: #FFFFFF;              /* Fond galerie blanc pur */
-    --declic-charcoal: #1F2433;        /* Encre sombre : header & textes lisibles */
-    --declic-grey: #5F6478;            /* Textes secondaires */
-    --declic-mint: #AAF1E1;            /* Menthe frais */
-    --declic-sky: #86C9F4;             /* Bleu ciel */
-    --declic-lilac: #D0C5D0;           /* Lilas doux */
+    --declic-bg: #FFFFFF;              /* Pure white gallery background */
+    --declic-charcoal: #1F2433;        /* Dark ink: header and body text */
+    --declic-grey: #5F6478;            /* Secondary text */
+    --declic-mint: #AAF1E1;            /* Fresh mint */
+    --declic-sky: #86C9F4;             /* Sky blue */
+    --declic-lilac: #D0C5D0;           /* Soft lilac */
     --declic-border: rgba(208, 197, 208, 0.75);
     --declic-danger: #C93B5B;
 }
@@ -45,13 +45,13 @@ body {
     letter-spacing: 0.1px;
 }
 
-/* Couleurs utilitaires */
+/* Utility text colors */
 .text-declic-lime { color: var(--declic-lime); }
 .text-declic-charcoal { color: var(--declic-charcoal); }
 .text-declic-grey { color: var(--declic-grey); }
 .text-declic-mauve { color: var(--declic-lime); }
 
-/* Barre de navigation sombre pour trancher avec la zone pastel */
+/* Dark navigation header */
 .site-header {
     background-color: var(--declic-charcoal);
     color: white;
@@ -59,7 +59,7 @@ body {
     box-shadow: 0 8px 24px rgba(31, 36, 51, 0.14);
 }
 
-/* Fond mesh pour login et register : menthe + bleu ciel + rose + lilas */
+/* Pastel mesh background for login and register */
 .bg-mesh-declic {
     background-color: #FFFFFF;
     background-image:
@@ -70,7 +70,7 @@ body {
     background-attachment: fixed;
 }
 
-/* Bouton principal (rose pop sur fond clair) */
+/* Primary button */
 .btn-declic {
     background-color: var(--declic-lime);
     color: white;
@@ -140,7 +140,7 @@ body {
     border-color: var(--declic-lime);
 }
 
-/* Cartes galerie photo */
+/* Photo gallery cards */
 .photo-card {
     background-color: white;
     border: 1px solid var(--declic-border);
@@ -171,7 +171,7 @@ body {
     box-shadow: 0 0 0 3px rgba(229, 123, 158, 0.32), 0 12px 24px rgba(31, 36, 51, 0.12);
 }
 
-/* Badges : bleu ciel (compteur) et menthe (score) */
+/* Legacy badge helpers */
 .badge-mauve {
     background-color: rgba(134, 201, 244, 0.32);
     color: var(--declic-charcoal);
@@ -192,7 +192,7 @@ body {
     padding: 0.2rem 0.65rem;
 }
 
-/* Indicateur de score de confiance sobre : typographie tabular-nums + jauge 3px (sans pilules ni points) */
+/* Match confidence readout: tabular-nums percentage and 3px progress bar */
 .results-count {
     font-size: 0.875rem;
     font-weight: 700;
@@ -305,7 +305,7 @@ body {
     height: 100%;
 }
 
-/* Formulaires Django */
+/* Django forms */
 .declic-form p {
     margin-bottom: 1.1rem;
 }
@@ -363,7 +363,7 @@ input[type="checkbox"] {
     cursor: pointer;
 }
 
-/* Pages d'erreur 403 / 404 / 500 */
+/* Error pages (403 / 404 / 500) */
 .error-code-digit {
     font-family: 'Yaro', sans-serif;
     font-size: clamp(5.5rem, 15vw, 11rem);
@@ -385,7 +385,7 @@ input[type="checkbox"] {
     filter: drop-shadow(0 16px 28px rgba(134, 201, 244, 0.45));
 }
 
-/* Zone de recherche pastel lumineuse : menthe + bleu ciel + touche lilas */
+/* Pastel hero search section */
 .hero-studio {
     background:
         radial-gradient(circle at 12% 25%, rgba(170, 241, 225, 0.75), transparent 52%),
@@ -404,7 +404,7 @@ input[type="checkbox"] {
     color: var(--declic-grey);
 }
 
-/* Dégradé dynamique fluide dans les lettres de INTêtes */
+/* Animated gradient text for INTêtes title */
 .hero-studio .text-declic-lime {
     background: linear-gradient(
         90deg,
@@ -434,7 +434,7 @@ input[type="checkbox"] {
     }
 }
 
-/* Barre d'upload blanche avec double halo bleu ciel / rose pop */
+/* White upload pill with soft dual halo */
 .upload-pill {
     position: relative;
     display: flex;
@@ -492,7 +492,7 @@ input[type="checkbox"] {
     border-color: var(--declic-sky);
 }
 
-/* Switch de langue pilule FR / EN en menthe sur le header sombre */
+/* FR / EN language switcher */
 .lang-switch {
     display: inline-flex;
     align-items: center;
@@ -525,7 +525,7 @@ input[type="checkbox"] {
 }
 
 
-/* Alertes propres (contraste élevé, sans fond rouge-sur-rose) */
+/* High-contrast status alerts */
 .alert-error {
     background-color: #FFFFFF;
     border: 1px solid var(--declic-border);
@@ -550,7 +550,7 @@ input[type="checkbox"] {
     font-weight: 600;
 }
 
-/* Séparateur "ou créer un nouvel album" */
+/* Form divider ("or create a new album") */
 .form-divider {
     display: flex;
     align-items: center;
@@ -573,7 +573,7 @@ input[type="checkbox"] {
 
 
 
-/* Indicateur de chargement HTMX */
+/* HTMX loading indicator */
 .htmx-indicator {
     display: none;
     color: var(--declic-charcoal);
@@ -593,7 +593,7 @@ input[type="checkbox"] {
     }
 }
 
-/* Ergonomie mobile : barre d'import accueil & zone d'upload indexation */
+/* Mobile responsiveness for upload controls */
 .upload-zone .upload-file-input {
     width: 100%;
     max-width: 100%;
@@ -640,7 +640,7 @@ input[type="checkbox"] {
 }
 
 
-/* Notifications temps réel WebSocket (toasts) */
+/* Real-time WebSocket toast notifications */
 .toast-container {
     position: fixed;
     right: 1.25rem;

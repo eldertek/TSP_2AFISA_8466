@@ -13,7 +13,7 @@ from indexing.models import Face, Photo
 
 @shared_task
 def index_photo(photo_id):
-    photo_obj = Photo.objects.get(id=photo_id)
+    photo_obj = Photo.objects.select_related("album").get(id=photo_id)
     image = load_image_from_path(photo_obj.image.path)
     if image is None:
         return
