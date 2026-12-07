@@ -18,7 +18,8 @@ services:
     environment:
       DJANGO_ENV: production
       DJANGO_DEBUG: "False"
-      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1,192.168.137.1}
+      DJANGO_CSRF_TRUSTED_ORIGINS: ${DJANGO_CSRF_TRUSTED_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080,http://192.168.137.1:8080}
       POSTGRES_DB: declic_db
       POSTGRES_USER: declic_user
       POSTGRES_PASSWORD: declic_password
@@ -67,7 +68,7 @@ services:
     environment:
       DJANGO_ENV: production
       DJANGO_DEBUG: "False"
-      DJANGO_ALLOWED_HOSTS: localhost, 127.0.0.1
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1,192.168.137.1}
       POSTGRES_DB: declic_db
       POSTGRES_USER: declic_user
       POSTGRES_PASSWORD: declic_password
@@ -90,7 +91,7 @@ services:
     environment:
       DJANGO_ENV: production
       DJANGO_DEBUG: "False"
-      DJANGO_ALLOWED_HOSTS: localhost, 127.0.0.1
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1,192.168.137.1}
       POSTGRES_DB: declic_db
       POSTGRES_USER: declic_user
       POSTGRES_PASSWORD: declic_password
