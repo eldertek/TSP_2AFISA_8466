@@ -7,33 +7,33 @@
   <meta charset="utf-8">
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
   <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.4/dist/htmx.min.js"></script>
-  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=2">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=3">
   <title>{% block title %}INTêtes{% endblock %}</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
 <body class="{% block body_class %}{% endblock %}">
     <main>
         <header class="site-header">
-            <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
-                <a href="{% url 'home' %}" class="font-yaro text-2xl tracking-wide">IN<span class="text-declic-lime">Têtes</span> </a>
-                <div class="flex items-center gap-4">
+            <div class="site-header-inner max-w-6xl mx-auto px-4 sm:px-6 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5">
+                <a href="{% url 'home' %}" class="font-yaro text-2xl tracking-wide shrink-0">IN<span class="text-declic-lime">Têtes</span></a>
+                <div class="site-header-nav flex flex-wrap items-center gap-x-3 gap-y-2 sm:gap-4">
                     {% if user.is_authenticated %}
                         {% if user.is_staff %}
-                            <a href="{% url 'indexing:index' %}" class="text-sm text-white/90 hover:text-[#AAF1E1] transition">{% translate "Indexing" %}</a>
-                            <a href="{% url 'indexing:faces' %}" class="text-sm text-white/90 hover:text-[#AAF1E1] transition">{% translate "Faces" %}</a>
+                            <a href="{% url 'indexing:index' %}" class="text-sm text-white/90 hover:text-[#AAF1E1] transition whitespace-nowrap">{% translate "Indexing" %}</a>
+                            <a href="{% url 'indexing:faces' %}" class="text-sm text-white/90 hover:text-[#AAF1E1] transition whitespace-nowrap">{% translate "Faces" %}</a>
                         {% endif %}
-                        <span class="text-sm text-white/75 hidden sm:inline">{{ user.username }}</span>
-                        <form method="post" action="{% url 'logout' %}">
+                        <span class="text-sm text-white/75 hidden sm:inline whitespace-nowrap">{{ user.username }}</span>
+                        <form method="post" action="{% url 'logout' %}" class="shrink-0">
                             {% csrf_token %}
-                            <button type="submit" class="btn-secondary px-3 py-1.5 text-sm">{% translate "Sign out" %}</button>
+                            <button type="submit" class="btn-secondary px-3 py-1.5 text-sm whitespace-nowrap">{% translate "Sign out" %}</button>
                         </form>
-                    {% endif %}  
-                    <form method="post" action="{% url 'set_language' %}" class="lang-switch">
+                    {% endif %}
+                    <form method="post" action="{% url 'set_language' %}" class="lang-switch shrink-0">
                         {% csrf_token %}
                         <input type="hidden" name="next" value="{{ request.get_full_path }}">
                         <button type="submit" name="language" value="fr" class="lang-btn {% if LANGUAGE_CODE|slice:":2" == 'fr' %}active{% endif %}">FR</button>
                         <button type="submit" name="language" value="en" class="lang-btn {% if LANGUAGE_CODE|slice:":2" == 'en' %}active{% endif %}">EN</button>
-                    </form>                      
+                    </form>
                 </div>
             </div>
         </header>

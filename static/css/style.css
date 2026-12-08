@@ -27,6 +27,12 @@
     --declic-danger: #C93B5B;
 }
 
+html,
+body {
+    max-width: 100%;
+    overflow-x: clip;
+}
+
 body {
     background-color: var(--declic-bg);
     color: var(--declic-charcoal);
@@ -746,28 +752,46 @@ input[type="checkbox"] {
 }
 
 /* Mobile responsive header & selected photo preview */
+.site-header {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+}
+
 @media (max-width: 640px) {
-    .site-header > div {
+    .site-header-inner {
         flex-wrap: wrap;
         row-gap: 0.65rem;
         column-gap: 0.75rem;
         padding: 0.75rem 1rem;
     }
 
-    .site-header > div > div {
+    .site-header-nav {
         width: 100%;
+        min-width: 0;
         flex-wrap: wrap;
+        align-items: center;
         justify-content: space-between;
-        gap: 0.5rem 0.75rem;
+        gap: 0.5rem 0.6rem;
+    }
+
+    .site-header-nav a {
+        font-size: 0.82rem;
+        white-space: nowrap;
     }
 
     .site-header .btn-secondary {
         padding: 0.3rem 0.65rem;
         font-size: 0.78rem;
+        white-space: nowrap;
+    }
+
+    .site-header .lang-switch {
+        flex-shrink: 0;
     }
 
     .site-header .lang-btn {
-        padding: 0.2rem 0.55rem;
+        padding: 0.2rem 0.5rem;
         font-size: 0.72rem;
     }
 }
@@ -779,6 +803,7 @@ input[type="checkbox"] {
     margin-top: 1rem;
     padding: 0.45rem 0.85rem 0.45rem 0.45rem;
     max-width: 100%;
+    box-sizing: border-box;
     background-color: #FFFFFF;
     border: 1px solid var(--declic-border);
     border-radius: 0.75rem;
@@ -799,11 +824,12 @@ input[type="checkbox"] {
 }
 
 .upload-preview-name {
+    min-width: 0;
     font-size: 0.82rem;
     font-weight: 600;
     color: var(--declic-charcoal);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    max-width: 14rem;
+    max-width: min(14rem, calc(100vw - 8.5rem));
 }
